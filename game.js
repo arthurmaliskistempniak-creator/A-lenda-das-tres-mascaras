@@ -1,3 +1,5 @@
+const SUPABASE_URL='https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_...';
 'use strict';
 const cv=document.getElementById('c'),g=cv.getContext('2d',{willReadFrequently:true});
 const T=16,COLS=15,ROWS=10,HUD=16;
