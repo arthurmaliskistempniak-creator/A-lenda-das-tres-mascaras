@@ -1,6 +1,6 @@
 'use strict';
-const SUPABASE_URL='https://SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_...';
+const SUPABASE_URL='https://buixgfrsjbfryyivpmwx.supabase.co';
+const SUPABASE_ANON_KEY='https://buixgfrsjbfryyivpmwx.supabase.co/auth/v1/callback';
 const cv=document.getElementById('c'),g=cv.getContext('2d',{willReadFrequently:true});
 const T=16,COLS=15,ROWS=10,HUD=16;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
