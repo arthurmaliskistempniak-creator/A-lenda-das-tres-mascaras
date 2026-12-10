@@ -295,7 +295,7 @@ null,null,null,null,null,null,null,null,null,
 /*34*/{z:'t',out:1,mp:[2,2],name:'Entrada das Marés',hint:'A capela antiga: o redemoinho leva ao Santuário',fx:['chapel'],dropTo:[9,7,1],map:['#######p#######','#WWWWWWpWWWWWW#','#WWWWWWpWWWWWW#','#WWW,,,p,KKKWW#','#WWW,,,,,KKKWW#','#WWW,,,,,KKKWW#','#WWW,,,U,,,WWW#','#WWW,,,,,,,WWW#','#WWWWWWWWWWWWW#','###############'],
  en:[],exits:{n:[1,7,8]}},
 /*35*/{z:'1',mp:[1,2],name:'Galeria Musgosa',hint:'As portas se trancam: derrote todos os monstros!',map:['#######X#######','#.............#','#..#.......#..#','#.............#','#.............#','#.............#','#..#.......#..#','#.............#','#.............#','#######X#######'],
- en:[['slime',4,3],['slime',10,3],['spit',3,5],['spit',11,5],['beetle',7,7]],exits:{n:[3,7,8],s:[2,7,1]}},
+ en:[['slime',4,3],['slime',10,3],['spit',3,5],['spit',11,5],['slime',7,7]],exits:{n:[3,7,8],s:[2,7,1]}},
 /*36*/{z:'1',mp:[1,3],name:'Sala das Raízes',hint:'Um esconderijo secreto!',chest:'pot2',map:['###############','#.............#','#..#.......#..#','#.............#','#......C......#','#.............#','#..#.......#..#','..............#','#.............#','###############'],
  en:[],exits:{w:[2,13,7]}},
 /*37*/{z:'2',mp:[1,1],name:'Fundição',hint:'As portas se trancam! O portão leste pede uma alavanca do Salão do Magma',map:['###############','#.............#','#.ZZ.......ZZ.#','#.ZZ.......ZZ.#','#.............#','#.............#','#.............#','X.............A','#.ZZ.......ZZ.#','###############'],
@@ -677,7 +677,7 @@ function drawBomb(b){shadow(b.x,b.y+1,5);const f=b.t<.4&&Math.floor(time*16)%2;e
 function arrow(x,y,d,c){const A=d==='u'?[[2,0,1,1],[1,1,3,1],[0,2,5,1],[2,3,1,2]]:d==='d'?[[2,4,1,1],[1,3,3,1],[0,2,5,1],[2,0,1,2]]:d==='l'?[[0,2,1,1],[1,1,1,3],[2,0,1,5],[3,2,2,1]]:[[4,2,1,1],[3,1,1,3],[2,0,1,5],[0,2,2,1]];for(const[a,b,w,h]of A)rect(x+a,y+b,w,h,c)}
 function box(x,y,w,h){rect(x,y,w,h,'#12163f');rect(x,y,w,1,'#f6c95c');rect(x,y+h-1,w,1,'#f6c95c');rect(x,y,1,h,'#f6c95c');rect(x+w-1,y,1,h,'#f6c95c');rect(x+1,y+1,w-2,1,'#6b78d8');rect(x+1,y+h-2,w-2,1,'#2a2f78');rect(x+1,y+1,1,h-2,'#6b78d8');rect(x+w-2,y+1,1,h-2,'#2a2f78');for(const[a,b]of[[x,y],[x+w-3,y],[x,y+h-3],[x+w-3,y+h-3]])rect(a,b,3,3,'#ffd34d')}
 let menuTab=0,bestI=0;
-const BEST=[{id:'slime',n:'GOSMA',tip:'FRACA A QUALQUER GOLPE',spr:()=>SLIME[0]},{id:'beetle',n:'BESOURO',tip:'BLINDADO: LAMINA, FLECHA, SOCO OU BOMBA',spr:()=>beetle[0]},{id:'spit',n:'CUSPIDOR',tip:'ATIRA DE LONGE: USE O ESCUDO',spr:()=>spitter[0]},{id:'jelly',n:'AGUA-VIVA',tip:'SO EXISTE NA AGUA: USE A MARE',spr:()=>jelly[0]},
+const BEST=[{id:'slime',n:'GOSMA',tip:'FRACA A QUALQUER GOLPE',spr:()=>SLIME[0]},{id:'beetle',n:'BESOURO',tip:'BLINDADO: GIRO DO BROTO, LAMINA, FLECHA, SOCO OU BOMBA',spr:()=>beetle[0]},{id:'spit',n:'CUSPIDOR',tip:'ATIRA DE LONGE: USE O ESCUDO',spr:()=>spitter[0]},{id:'jelly',n:'AGUA-VIVA',tip:'SO EXISTE NA AGUA: USE A MARE',spr:()=>jelly[0]},
  {id:'boss_air',n:'REI-FOLHA',tip:'ATIRE NO PONTO FRACO DA COROA',spr:()=>BOSS.air[0]},{id:'boss_fire',n:'COLOSSO DE MAGMA',tip:'QUEBRE A ARMADURA COM SOCOS',spr:()=>BOSS.fire[0]},{id:'boss_sea',n:'LEVIATA ABISSAL',tip:'ATAQUE QUANDO ELE EMERGIR',spr:()=>BOSS.sea[0]},
  {id:'boss_airs',n:'SOMBRA DO REI-FOLHA',tip:'MESMA FRAQUEZA, MAIS RAPIDA',spr:()=>BOSSSH.air[0]},{id:'boss_fires',n:'COLOSSO APAGADO',tip:'SOCOS NA ARMADURA NEGRA',spr:()=>BOSSSH.fire[0]},{id:'boss_seas',n:'LEVIATA CONGELADO',tip:'NADE E ACERTE QUANDO EMERGIR',spr:()=>BOSSSH.sea[0]},
  {id:'nest',n:'NINHO SOMBRIO',tip:'RARO: DESTRUA COM ESPADA OU BOMBA',spr:()=>NEST[0]},{id:'larva',n:'LARVA DO NINHO',tip:'RARO: FILHOTE DAS RUINAS',spr:()=>LARVA},{id:'queen',n:'RAINHA-NINHO',tip:'RARA: LENDA DOS SOBREVIVENTES',spr:()=>QUEEN},
@@ -777,7 +777,7 @@ function strike(x,y,r,dmg,kind){jarsAt(x,y,r*.6);for(const e of enemies){const e
 function damage(e,dmg,kind,air){
  if(e.inv>0||e.hp<=0)return;
  const heavy=kind==='punch'||kind==='roll'||kind==='bomb'||kind==='blade'||kind==='arrow'||kind==='elec';
- if(e.k==='beetle'&&!heavy){sfx.tink();e.inv=.25;burst(e.x,e.y-8,6,['#fff','#cfe0ff'],60,.2);say('Blindado! Use a lâmina do Broto, flecha, soco do Pedregulho ou bomba',2);return}
+ if(e.k==='beetle'&&!heavy&&kind!=='spin'){sfx.tink();e.inv=.25;burst(e.x,e.y-8,6,['#fff','#cfe0ff'],60,.2);say('Blindado! Use o giro do Broto (A), lâmina, flecha, soco ou bomba',2);return}
  if(hiddenBoss(e))return;
  if(e.k==='zaaz')return hitZaaz(e,kind,air,heavy);
  if(e.k==='boss'&&e.v==='fire'&&e.stun<=0){if(!heavy){sfx.tink();e.inv=.25;say('A armadura é dura demais! Soco ou rolamento (Pedregulho)',1.8);return}e.shell--;e.inv=.7;sfx.break();shake=.25;burst(e.x,e.y-14,18,['#ff7a1a','#5a4a52'],90,.6,100);if(e.shell<=0){e.stun=7;sfx.solve();say('Armadura quebrada! Ataque o núcleo!',3)}return}
