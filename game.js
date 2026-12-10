@@ -746,8 +746,8 @@ function interact(){
   const x=P.x+dx*reach,y=P.y-2+dy*reach,c=tileAt(x,y),i=x/T|0,j=y/T|0;
   if(c==='N'){talk('sabio');return true}
   if(c==='n'&&R.npc&&R.npc[i+','+j]){talk(R.npc[i+','+j]);return true}
-  if(c==='v'){if(P.form!==0)say('Só mãos humanas puxam a alavanca (1)',2);else if(!F('l2')){setF('l2');sfx.lever();setTimeout(sfx.solve,250);say('Um portão rangeu, em outra sala...',4)}else say('A alavanca já foi puxada',2);return true}
-  if(c==='V'){if(P.form!==0)say('Só mãos humanas puxam a alavanca (1)',2);else if(!F('lv')){setF('lv');sfx.lever();setTimeout(sfx.solve,250);say('O portão se abriu!',3);for(let b=0;b<ROWS;b++)for(let a=0;a<COLS;a++)if(R.grid[b][a]==='G'&&a%2)burst(a*T+8,b*T+8,10,['#fff2a8','#a28cbc'],60)}return true}
+  if(c==='v'){if(!F('l2')){setF('l2');sfx.lever();setTimeout(sfx.solve,250);say('Um portão rangeu, em outra sala...',4)}else say('A alavanca já foi puxada',2);return true}
+  if(c==='V'){if(!F('lv')){setF('lv');sfx.lever();setTimeout(sfx.solve,250);say('O portão se abriu!',3);for(let b=0;b<ROWS;b++)for(let a=0;a<COLS;a++)if(R.grid[b][a]==='G'&&a%2)burst(a*T+8,b*T+8,10,['#fff2a8','#a28cbc'],60)}return true}
   if(c==='C'){const k='ch'+room;if(!S.f[k]){S.f[k]=true;sfx.item();burst(i*T+8,j*T+8,40,['#ffd34d','#fff'],80,1);
    chestGive(R.chest);if(R.chest==='bow'){S.items.bow=true;dialogOpen(['Você achou o ARCO DE LUZ!','Equipe no menu START (só na forma humana). Ele acerta cristais e alvos distantes!'])}}return true}
   if(c==='k'){say('Um cristal selado... acerte de longe!',2);return true}
