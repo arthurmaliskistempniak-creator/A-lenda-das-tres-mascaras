@@ -385,7 +385,7 @@ function drawName(){text('NOME DO HERÓI',120,12,10,'#ffd34d','center');rect(60,
  text('A: ESCOLHER  B: APAGAR  START: OK',120,140,6,'#9ff8ff','center')}
 function reset(skip){
  S={f:{},nest:{},nr:0,dead:{},seen:{},kT:-9,visited:{},masks:[true,false,false,false],curse:false,bless:[false,false,false,false],items:{sword:false,bow:false,bomb:false,rbomb:false,pot:false,shield:false,mirror:false},act:1,eqB:'',cit:0,mpMax:100,bes:{},playerName:heroName,frag:{},fragN:0,fragAt:0,twistAt:0,astralOpen:false,equip:'',blessAt:0,blessZone:'1',endAt:0,wellOpen:false,win:false,pots:0,q:{},stars:0,catFound:false,hammer:false,neck:false,amulet:false,fins:false,sec:{},intro:{},zoneSeen:{t:1}};
- P={x:0,y:0,form:0,dir:'down',hp:10,max:10,mp:100,anim:0,atk:0,cd:0,inv:0,shield:false,roll:false,rv:{x:0,y:0},z:0,air:0,fly:0,dive:0,elec:false,safe:{x:0,y:0},entry:{x:7,y:7},stepT:0,fall:0,swap:null,tool:'sword'};
+ P={x:0,y:0,form:0,dir:'down',hp:10,max:10,mp:100,anim:0,atk:0,cd:0,inv:0,shield:false,roll:false,rv:{x:0,y:0},z:0,air:0,fly:0,dive:0,spin:0,sv:{x:0,y:1},elec:false,safe:{x:0,y:0},entry:{x:7,y:7},stepT:0,fall:0,swap:null,tool:'sword'};
  dialog=null;msg=null;cs=null;fl=null;mir=null;bombs=[];flash=0;wheel=false;loadRoom(0,5,5);
  if(!skip)startScene(introScene(()=>dialogOpen(['Velho Sábio: Acorde, '+NM()+'! Há um grande perigo rondando o reino...','Velho Sábio: Um ser maligno de GONDOLÁKIA escapou do exílio. Ele busca o NÍQUEL, a relíquia ancestral que realiza qualquer desejo!','Velho Sábio: Se ele a encontrar, o mundo será refeito à imagem da maldade dele.','Velho Sábio: Leve esta ESPADA. Ela foi forjada pra quem protege o Níquel. (A = atacar)','Velho Sábio: Explore a vila! Pomar ao norte, Rua da Feira ao sul, Praça a leste. O povo precisa de ajuda... e sabe retribuir!'],()=>{S.items.sword=true;S.equip='sword';sfx.item();say('Você recebeu a ESPADA! Já está equipada (menu: START).',5)})));
 }
@@ -399,7 +399,7 @@ function loadRoom(i,tx,ty){
  room=i;R=rooms[i];if(!R.grid||!S.visited[i])R.grid=R.map.map(r=>r.split(''));S.visited[i]=true;
  if(!R.jars){R.jars=[];R.map.forEach((r,j)=>[...r].forEach((c,i2)=>{if(c==='J')R.jars.push([i2,j])}))}for(const[a,b]of R.jars)R.grid[b][a]='J';
 if(!R.nestL){R.nestL=[];R.map.forEach((r,j)=>[...r].forEach((c,i2)=>{if(c==='u')R.nestL.push([i2,j])}))}for(const[a,b]of R.nestL)R.grid[b][a]=S.nest[i+':'+a+','+b]?',':'u';R.nh=null;
- P.x=tx*T+8;P.y=ty*T+10;P.entry={x:tx,y:ty};P.safe={x:P.x,y:P.y};P.roll=false;P.air=P.fly=P.dive=P.z=0;
+ P.x=tx*T+8;P.y=ty*T+10;P.entry={x:tx,y:ty};P.safe={x:P.x,y:P.y};P.roll=false;P.spin=0;P.air=P.fly=P.dive=P.z=0;
  shots=[];parts=[];drops=[];blades=[];bombs=[];fade=1;P.swap=null;wheel=false;
  {const bo0=R.en.some(e=>e[0]==='boss');enemies=(S.dead[i]||(bo0&&R.z!=='f'&&F('bd')))?[]:R.en.map(mkEnemy)}
  if(!S.zoneSeen[R.z]){S.zoneSeen[R.z]=1;card={t:0,n:ZN[R.z],s:ZSUB[R.z]||''}}
@@ -544,7 +544,7 @@ function hitZaaz(e,kind,air,heavy){
  const ph=e.ph;let ok=false,tip='';
  if(ph===1){ok=kind==='elec'||kind==='blade';tip='Escudo mágico! Use a Máscara Maré (3): lâminas (A) ou escudo elétrico (B)'}
  else if(ph===2){ok=heavy;tip='Armadura de pedra! Use o Pedregulho (2): soco (A), rolamento (B) ou bomba'}
- else{ok=!!air;tip='Ele levita! Voe com o Broto (1 + B na flor) e atire de cima (A)'}
+ else{ok=!!air;tip='Ele levita! Voe com o Broto (1 + B na flor) e atire de cima (A ou B)'}
  if(!ok){sfx.tink();e.inv=.3;burst(e.x,e.y-14-e.z,8,['#fff','#9ff8ff'],60,.25);say(tip,2.5);return}
  e.c--;e.inv=.6;sfx.break();shake=.3;burst(e.x,e.y-14-e.z,22,ph===1?['#9ff8ff','#fff']:ph===2?['#a8a8b8','#6a6a7a']:['#ff9aff','#fff','#ffd34d'],100,.6,60);e.tp=.25;
  if(e.c<=0){
@@ -609,14 +609,14 @@ function transform(n){
  if(water(tileAt(P.x,P.y)))return say('Se tirar a máscara aqui, afunda!',1.5);
  if(n!==2&&P.form===2&&blocked(P.x,P.y))return;
  if(n===0&&S.curse){sfx.hurt();shake=.2;burst(P.x,P.y-12,16,['#a050ff','#ff4cf0','#2a0a4a'],55,.5);return say('A máscara está amaldiçoada e não sai! Vença o chefe do templo.',3)}
- P.swap={t:0,from:P.form,to:n,done:false};P.roll=false;P.shield=false;P.atk=0;blades=[];sfx.swap();
+ P.swap={t:0,from:P.form,to:n,done:false};P.roll=false;P.spin=0;P.shield=false;P.atk=0;blades=[];sfx.swap();
 }
 function updateSwap(dt){const w=P.swap;w.t+=dt;
  if(Math.random()<.8)burst(P.x+rnd(-8,8),P.y-14+rnd(-8,8),1,['#fff','#ffd34d','#ff8aff'],30,.4);
  if(w.t>=.24&&!w.done){w.done=true;P.form=w.to;visT=0;burst(P.x,P.y-10,46,[['#fff2a8','#ffb25a','#fff'],['#a8e86a','#6ff5e4','#fff'],['#c9cbe8','#ffcf45','#e8636e'],['#6ff5e4','#ffa6bb','#9ad8ff']][w.to],110,.8);parts.push({ring:1,x:P.x,y:P.y-10,l:.4});shake=.15;say(NAMES[w.to],1.5)}
  if(w.t>=.5){P.swap=null;P.cd=.15}}
 /* ===== cutscene de máscara e bênção ===== */
-function startCut(m,x,y){cs={kind:'mask',m,t:0,x,y,from:P.form,cursed:R.z!=='t'};P.roll=false;P.shield=false;P.atk=0;P.elec=false;P.dir='down';P.swap=null;dialog=null;sfx.item()}
+function startCut(m,x,y){cs={kind:'mask',m,t:0,x,y,from:P.form,cursed:R.z!=='t'};P.roll=false;P.spin=0;P.shield=false;P.atk=0;P.elec=false;P.dir='down';P.swap=null;dialog=null;sfx.item()}
 function cutMaskPos(){const c=cs,t=c.t;
  if(t<1.2){const k=t/1.2;return{x:c.x,y:c.y-10-k*16+Math.sin(t*6)*1.5}}
  if(t<2.0){const k=(t-1.2)/.8,e=k*k*(3-2*k),sx=c.x,sy=c.y-26,a=k*9;return{x:sx+(P.x-sx)*e+Math.cos(a)*(1-k)*14,y:sy+(P.y-14-sy)*e+Math.sin(a)*(1-k)*8}}
@@ -677,7 +677,7 @@ function drawBomb(b){shadow(b.x,b.y+1,5);const f=b.t<.4&&Math.floor(time*16)%2;e
 function arrow(x,y,d,c){const A=d==='u'?[[2,0,1,1],[1,1,3,1],[0,2,5,1],[2,3,1,2]]:d==='d'?[[2,4,1,1],[1,3,3,1],[0,2,5,1],[2,0,1,2]]:d==='l'?[[0,2,1,1],[1,1,1,3],[2,0,1,5],[3,2,2,1]]:[[4,2,1,1],[3,1,1,3],[2,0,1,5],[0,2,2,1]];for(const[a,b,w,h]of A)rect(x+a,y+b,w,h,c)}
 function box(x,y,w,h){rect(x,y,w,h,'#12163f');rect(x,y,w,1,'#f6c95c');rect(x,y+h-1,w,1,'#f6c95c');rect(x,y,1,h,'#f6c95c');rect(x+w-1,y,1,h,'#f6c95c');rect(x+1,y+1,w-2,1,'#6b78d8');rect(x+1,y+h-2,w-2,1,'#2a2f78');rect(x+1,y+1,1,h-2,'#6b78d8');rect(x+w-2,y+1,1,h-2,'#2a2f78');for(const[a,b]of[[x,y],[x+w-3,y],[x,y+h-3],[x+w-3,y+h-3]])rect(a,b,3,3,'#ffd34d')}
 let menuTab=0,bestI=0;
-const BEST=[{id:'slime',n:'GOSMA',tip:'FRACA A QUALQUER GOLPE',spr:()=>SLIME[0]},{id:'beetle',n:'BESOURO',tip:'BLINDADO: SOCO OU BOMBA',spr:()=>beetle[0]},{id:'spit',n:'CUSPIDOR',tip:'ATIRA DE LONGE: USE O ESCUDO',spr:()=>spitter[0]},{id:'jelly',n:'AGUA-VIVA',tip:'SO EXISTE NA AGUA: USE A MARE',spr:()=>jelly[0]},
+const BEST=[{id:'slime',n:'GOSMA',tip:'FRACA A QUALQUER GOLPE',spr:()=>SLIME[0]},{id:'beetle',n:'BESOURO',tip:'BLINDADO: LAMINA, FLECHA, SOCO OU BOMBA',spr:()=>beetle[0]},{id:'spit',n:'CUSPIDOR',tip:'ATIRA DE LONGE: USE O ESCUDO',spr:()=>spitter[0]},{id:'jelly',n:'AGUA-VIVA',tip:'SO EXISTE NA AGUA: USE A MARE',spr:()=>jelly[0]},
  {id:'boss_air',n:'REI-FOLHA',tip:'ATIRE NO PONTO FRACO DA COROA',spr:()=>BOSS.air[0]},{id:'boss_fire',n:'COLOSSO DE MAGMA',tip:'QUEBRE A ARMADURA COM SOCOS',spr:()=>BOSS.fire[0]},{id:'boss_sea',n:'LEVIATA ABISSAL',tip:'ATAQUE QUANDO ELE EMERGIR',spr:()=>BOSS.sea[0]},
  {id:'boss_airs',n:'SOMBRA DO REI-FOLHA',tip:'MESMA FRAQUEZA, MAIS RAPIDA',spr:()=>BOSSSH.air[0]},{id:'boss_fires',n:'COLOSSO APAGADO',tip:'SOCOS NA ARMADURA NEGRA',spr:()=>BOSSSH.fire[0]},{id:'boss_seas',n:'LEVIATA CONGELADO',tip:'NADE E ACERTE QUANDO EMERGIR',spr:()=>BOSSSH.sea[0]},
  {id:'nest',n:'NINHO SOMBRIO',tip:'RARO: DESTRUA COM ESPADA OU BOMBA',spr:()=>NEST[0]},{id:'larva',n:'LARVA DO NINHO',tip:'RARO: FILHOTE DAS RUINAS',spr:()=>LARVA},{id:'queen',n:'RAINHA-NINHO',tip:'RARA: LENDA DOS SOBREVIVENTES',spr:()=>QUEEN},
@@ -757,7 +757,7 @@ function interact(){
  return false;
 }
 function attack(slot){const it0=slot==='b'?S.eqB:S.equip;
- if(P.cd>0||(P.fly>0&&P.form!==1)||P.dive>0||P.roll)return;
+ if(P.cd>0||(P.fly>0&&P.form!==1)||P.dive>0||P.roll||P.spin>0)return;
  const[dx,dy]=DV[P.dir],f=P.form;
  if(f===0){const it=it0;if(!it||!S.items[it])return;P.tool=it;
   if(it==='sword'){P.atk=.22;P.cd=.28;sfx.sword();strike(P.x+dx*13,P.y-6+dy*13,14,1,'sword')}
@@ -766,7 +766,9 @@ function attack(slot){const it0=slot==='b'?S.eqB:S.equip;
   else if(it==='bomb'){if(bombs.length>1)return;if(P.mp<15)return say('Sem magia!',1);P.mp-=15;P.cd=.5;P.atk=.15;sfx.tink();bombs.push({x:P.x+dx*10,y:P.y+dy*6+2,t:1})}
   else if(it==='mirror'){useMirror()}
   else if(it==='pot'){if(S.pots<=0)return;if(P.hp>=P.max)return say('Sua vida já está cheia!',1.5);S.pots--;S.items.pot=S.pots>0;P.hp=Math.min(P.max,P.hp+6);P.cd=.6;sfx.item();burst(P.x,P.y-10,26,['#ff7a8a','#fff','#ffd0d8'],60,.7,-30);say('Glub glub! +3 corações. Potes restantes: '+S.pots,2);if(!S.items.pot){if(S.equip==='pot')S.equip=S.items.sword?'sword':'';if(S.eqB==='pot')S.eqB=''}}}
- if(f===1){if(shots.filter(s=>s.mine).length>2)return;P.atk=.2;P.cd=.35;sfx.bubble();shots.push({mine:true,air:P.fly>0,x:P.x+dx*9,y:P.y-7+dy*9,vx:dx*130,vy:dy*130,l:1})}
+ if(f===1){
+  if(slot==='a'&&!P.fly){P.spin=.5;P.cd=.85;P.atk=0;let ax=(keys.r?1:0)-(keys.l?1:0),ay=(keys.d?1:0)-(keys.u?1:0);if(!ax&&!ay){ax=dx;ay=dy}const m=Math.hypot(ax,ay)||1;P.sv={x:ax/m,y:ay/m};sfx.fly();burst(P.x,P.y-4,10,['#8fd65a','#cfff9a','#fff'],70,.35)}
+  else{if(shots.filter(s=>s.mine).length>2)return;P.atk=.2;P.cd=.35;sfx.bubble();shots.push({mine:true,air:P.fly>0,x:P.x+dx*9,y:P.y-7+dy*9,vx:dx*130,vy:dy*130,l:1})}}
  if(f===2){P.atk=.3;P.cd=.5;sfx.punch();const x=P.x+dx*17,y=P.y-6+dy*17;strike(x,y,15,3,'punch');shake=.1;dust(x,y+6);
   for(const[a,b]of[[0,0],[dy*7,dx*7],[-dy*7,-dx*7],[-dx*6,-dy*6]]){const i=(x+a)/T|0,j=(y+b)/T|0;if(R.grid[j]&&R.grid[j][i]==='R'){R.grid[j][i]=R.out?',':'.';sfx.break();setTimeout(sfx.solve,300);shake=.35;burst(i*T+8,j*T+8,40,['#b08a6c','#7a5a4a','#e0c4a0'],100,.8,160);say('A rocha rachada foi destruída!',2)}}}
  if(f===3){if(blades.length)return;P.atk=.25;P.cd=.3;sfx.blade();for(const s of[1,-1])blades.push({t:0,s,dx,dy,x:P.x,y:P.y-7,ox:P.x,oy:P.y-7,hit:new Set()})}
@@ -774,12 +776,12 @@ function attack(slot){const it0=slot==='b'?S.eqB:S.equip;
 function strike(x,y,r,dmg,kind){jarsAt(x,y,r*.6);for(const e of enemies){const er=e.k==='boss'?19:e.k==='zaaz'?10:8;if(dist(x,y,e.x,e.y-7)<r+er)damage(e,dmg,kind)}}
 function damage(e,dmg,kind,air){
  if(e.inv>0||e.hp<=0)return;
- const heavy=kind==='punch'||kind==='roll'||kind==='bomb';
- if(e.k==='beetle'&&!heavy){sfx.tink();e.inv=.25;burst(e.x,e.y-8,6,['#fff','#cfe0ff'],60,.2);say('Blindado! Use o Pedregulho (3) ou uma bomba',1.5);return}
+ const heavy=kind==='punch'||kind==='roll'||kind==='bomb'||kind==='blade'||kind==='arrow'||kind==='elec';
+ if(e.k==='beetle'&&!heavy){sfx.tink();e.inv=.25;burst(e.x,e.y-8,6,['#fff','#cfe0ff'],60,.2);say('Blindado! Use a lâmina do Broto, flecha, soco do Pedregulho ou bomba',2);return}
  if(hiddenBoss(e))return;
  if(e.k==='zaaz')return hitZaaz(e,kind,air,heavy);
  if(e.k==='boss'&&e.v==='fire'&&e.stun<=0){if(!heavy){sfx.tink();e.inv=.25;say('A armadura é dura demais! Soco ou rolamento (Pedregulho)',1.8);return}e.shell--;e.inv=.7;sfx.break();shake=.25;burst(e.x,e.y-14,18,['#ff7a1a','#5a4a52'],90,.6,100);if(e.shell<=0){e.stun=7;sfx.solve();say('Armadura quebrada! Ataque o núcleo!',3)}return}
- if(e.k==='boss'&&e.v==='air'){if(!air){sfx.tink();e.inv=.25;burst(e.x,e.y-14,6,['#fff','#a8e060'],60,.2);say('Espinhos! O ponto fraco fica no alto: voe pela flor (Broto) e atire (A)',3);return}e.stun=.9;shake=.2}
+ if(e.k==='boss'&&e.v==='air'){if(!air){sfx.tink();e.inv=.25;burst(e.x,e.y-14,6,['#fff','#a8e060'],60,.2);say('Espinhos! O ponto fraco fica no alto: voe pela flor (Broto) e atire (A ou B)',3);return}e.stun=.9;shake=.2}
  e.hp-=dmg;e.inv=e.k==='boss'?(e.v==='air'?.7:.35):.3;sfx.hit();burst(e.x,e.y-8,10,['#fff','#ffe36a'],70,.35);
  if(e.k!=='boss'&&e.k!=='spit'){const a=Math.atan2(e.y-P.y,e.x-P.x);moveEnemy(e,Math.cos(a)*7,Math.sin(a)*7)}
  if(e.hp<=0)die(e);
@@ -808,7 +810,7 @@ function updatePlayer(dt){
  if(S.eqB&&!S.items[S.eqB])S.eqB='';if(S.items.shield&&!S.eqB&&S.equip!=='shield')S.eqB='shield';
  if(P.form===0&&S.items.rbomb&&bombs.some(b=>b.r)&&((pressed.a&&S.equip!=='bomb')||(pressed.b&&!usedB&&S.eqB!=='bomb')))detonateRemote();
  if(pressed.a)attack('a');
- if(pressed.b&&!usedB&&P.form===0)attack('b');
+ if(pressed.b&&!usedB&&(P.form===0||P.form===1))attack('b');
  P.shield=P.form===0&&!usedB&&P.atk<=0&&!!S.items.shield&&((S.eqB==='shield'&&keys.b)||(S.equip==='shield'&&keys.a));
  // escudo elétrico
  P.elec=P.form===3&&P.mp>1&&(keys.b||swim||P.atk>0);
@@ -819,7 +821,11 @@ function updatePlayer(dt){
   if(P.roll&&!P.air&&(!keys.b||P.mp<=0))P.roll=false;
  }
  let vx=0,vy=0;
- if(P.roll){
+ if(P.spin>0){
+  P.spin-=dt;const k=1-Math.max(0,P.spin)/.5,sp2=62+k*88;vx=P.sv.x*sp2;vy=P.sv.y*sp2;P.anim+=dt*26;strike(P.x,P.y-7,12,1,'spin');
+  if(Math.random()<.7)parts.push({x:P.x+rnd(-7,7),y:P.y-6+rnd(-6,6),vx:-P.sv.x*30+rnd(-14,14),vy:-P.sv.y*30+rnd(-14,14),l:.4,c:Math.random()<.5?'#8fd65a':'#cfff9a',s:2,gr:0});
+  if(P.spin<=0){P.spin=0;dust(P.x,P.y+2)}
+ }else if(P.roll){
   if(!P.air){P.mp-=dt*13;const[a,b]=moving?[ix,iy]:DV[P.dir];P.rv.x+=a*230*dt;P.rv.y+=b*230*dt;const s=Math.hypot(P.rv.x,P.rv.y);if(s>155){P.rv.x*=155/s;P.rv.y*=155/s}if(moving){const k=Math.pow(.15,dt);if(!ix)P.rv.x*=k;if(!iy)P.rv.y*=k}if(Math.random()<.5)dust(P.x,P.y+2);P.stepT-=dt;if(P.stepT<=0){P.stepT=.12;sfx.roll()}strike(P.x,P.y-7,11,2,'roll')}
   vx=P.rv.x;vy=P.rv.y;P.anim+=dt*Math.hypot(vx,vy)/9;
  }else{
@@ -827,8 +833,8 @@ function updatePlayer(dt){
   vx=ix*sp;vy=iy*sp;
   if(moving){P.anim+=dt*8;P.stepT-=dt;if(P.stepT<=0&&!P.fly){P.stepT=P.form===2?.36:.26;if(swim){sfx.splash();burst(P.x,P.y,5,['#cdf2ff','#fff'],30,.4)}else{sfx.step();dust(P.x-ix*4,P.y+2)}if(P.form===2){shake=Math.max(shake,.04);sfx.roll()}}}else P.anim=0;
  }
- if(!blocked(P.x+vx*dt,P.y))P.x+=vx*dt;else if(P.roll){if(Math.abs(P.rv.x)>90){shake=.2;sfx.punch()}P.rv.x*=-.45}
- if(!blocked(P.x,P.y+vy*dt))P.y+=vy*dt;else if(P.roll){if(Math.abs(P.rv.y)>90){shake=.2;sfx.punch()}P.rv.y*=-.45}
+ if(!blocked(P.x+vx*dt,P.y))P.x+=vx*dt;else if(P.spin>0){P.spin=0;shake=.1;sfx.tink();burst(P.x+P.sv.x*5,P.y-6,6,['#cfff9a','#fff'],50,.25)}else if(P.roll){if(Math.abs(P.rv.x)>90){shake=.2;sfx.punch()}P.rv.x*=-.45}
+ if(!blocked(P.x,P.y+vy*dt))P.y+=vy*dt;else if(P.spin>0){P.spin=0;shake=.1;sfx.tink();burst(P.x+P.sv.x*5,P.y-6,6,['#cfff9a','#fff'],50,.25)}else if(P.roll){if(Math.abs(P.rv.y)>90){shake=.2;sfx.punch()}P.rv.y*=-.45}
  // porta do chefe
  if(R.door&&!F('dr')&&dist(P.x,P.y,R.door[0]*T+8,R.door[1]*T+8)<19){if(R.door[2].every(n=>F(n))){setF('dr');sfx.solve();burst(R.door[0]*T+8,R.door[1]*T+8,30,['#ffd34d','#fff'],70);say('A porta do chefe se abriu!',3)}else say(R.door[3],1.5)}
  // voo e salto
@@ -883,7 +889,7 @@ function updateEnemies(dt){
   }
   if(e.k==='zaaz')zaazAI(e,dt);
   const hidden=(e.k==='jelly'&&!F('fd'))||hiddenBoss(e);
-  if(!hidden&&!P.fly&&!P.air&&!P.roll&&!P.fall&&P.dive<=0&&dist(P.x,P.y-6,e.x,e.y-6)<(e.k==='boss'?(e.stun>0?15:22):e.k==='zaaz'?(e.z>8?0:11):10)){if(!(P.elec&&keys.b))hurt(e.k==='boss'&&e.stun<=0?2:1,e.x,e.y)}
+  if(!hidden&&!P.fly&&!P.air&&!P.roll&&!(P.spin>0)&&!P.fall&&P.dive<=0&&dist(P.x,P.y-6,e.x,e.y-6)<(e.k==='boss'?(e.stun>0?15:22):e.k==='zaaz'?(e.z>8?0:11):10)){if(!(P.elec&&keys.b))hurt(e.k==='boss'&&e.stun<=0?2:1,e.x,e.y)}
  }
  enemies=enemies.filter(e=>e.hp>0);
  for(const s of shots){
@@ -1103,6 +1109,7 @@ function drawPlayer(){
  if(!sw)shadow(P.x,P.y+1,(big?11:7)*(1-P.z/50));
  if(P.inv>0&&Math.floor(time*16)%2)return;
  const[dx,dy]=DV[P.dir];
+ if(P.spin>0){const o=['down','right','up','left'],sp=SPR[1][o[Math.floor(P.anim)%4]][0];glow(P.x,y-8,16,'rgba(170,255,120,.28)');img(sp,P.x-sp.width/2,y-sp.height+3);const a=P.anim*1.3;for(let q=0;q<3;q++){const w=a+q*2.094;rect(P.x+Math.cos(w)*11-1,y-9+Math.sin(w)*5-1,3,2,'#cfff9a')}ring(P.x,y-8,13,2,'rgba(200,255,150,.55)');return}
  if(P.roll){img(ROLL[Math.floor(P.anim)%4],P.x-9,y-15);return}
  const fr=P.atk>0?(P.atk/[.22,.2,.3,.25][P.form]>.55?4:5):P.anim?Math.floor(P.anim)%4:time%3.4<.14?6:0,s=SPR[P.form][P.dir][fr];
  const sword=()=>{const base=Math.atan2(dy,dx),a=base-1.4+(1-P.atk/.22)*2.8,cx=P.x,cy=y-8;
@@ -1253,7 +1260,7 @@ function render(){
 let card=null;
 const ZSUB={q:'Tudo igual, só que quebrado',r:'O tempo se partiu ao meio',c1:'Tudo aqui perdeu a cor',c2:'O fogo da forja se apagou',c3:'Um gelo que não derrete',n1:'Como era antes da ruptura',n2:'Como era antes da ruptura',n3:'Como era antes da ruptura',a:'Onde o tempo termina','1':'O verde esconde a máscara do vento','2':'Fogo e pedra guardam a força','3':'As águas guardam segredos',f:'O Níquel dorme lá embaixo'};
 const BOSSN={air:['REI-FOLHA','Guardião do Templo do Bosque'],fire:['COLOSSO DE MAGMA','Senhor das Cavernas da Forja'],sea:['LEVIATÃ ABISSAL','Fera do Santuário das Marés'],airs:['SOMBRA DO REI-FOLHA','O guardião corrompido'],fires:['COLOSSO APAGADO','A forja sem fogo'],seas:['LEVIATÃ CONGELADO','O abismo de gelo']};
-function startScene(o){cs=Object.assign({kind:'scene',t:0},o);P.roll=false;P.shield=false;P.atk=0;P.elec=false;dialog=null}
+function startScene(o){cs=Object.assign({kind:'scene',t:0},o);P.roll=false;P.spin=0;P.shield=false;P.atk=0;P.elec=false;dialog=null}
 function updateScene(dt){const c=cs;if(pressed.st&&c.t>.6)c.t=c.len;if(c.upd)c.upd(dt,c.t);if(c.t>=c.len){cs=null;if(c.done)c.done()}}
 function skyBG(top,bot){for(let j=0;j<176;j+=2){const k=j/176;rect(0,j,240,2,`rgb(${top[0]+(bot[0]-top[0])*k|0},${top[1]+(bot[1]-top[1])*k|0},${top[2]+(bot[2]-top[2])*k|0})`)}}
 function starsBG(t,n=64){for(let i=0;i<n;i++){const x=(i*97)%240,y=(i*53)%120,tw=Math.sin(t*2+i)>.2;rect(x,y,1,1,tw?'#fff':'#7a7ab8');if(i%9===0&&tw)rect(x-1,y,3,1,'rgba(255,255,255,.45)')}}
