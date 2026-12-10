@@ -1,6 +1,4 @@
 'use strict';
-const SUPABASE_URL='https://buixgfrsjbfryyivpmwx.supabase.co';
-const SUPABASE_ANON_KEY='https://buixgfrsjbfryyivpmwx.supabase.co/auth/v1/callback';
 const cv=document.getElementById('c'),g=cv.getContext('2d',{willReadFrequently:true});
 const T=16,COLS=15,ROWS=10,HUD=16;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
@@ -351,8 +349,8 @@ let P,S,room,R,enemies,shots,parts,drops,blades,dialog,msg,state='title',time=0,
 let fl=null,bombs=[],cs=null,flash=0,wheel=false,selHold=0,selUsed=false,gpOn=true,padName='',cfgOpen=false,menuI=0;
 let heroName='Níquel';
 /* ===== NUVEM (Supabase): cole sua URL e a anon key aqui. Veja o README.md ===== */
-const SUPABASE_URL='COLE_AQUI_SUA_SUPABASE_URL';
-const SUPABASE_ANON_KEY='COLE_AQUI_SUA_ANON_KEY';
+const SUPABASE_URL='https://buixgfrsjbfryyivpmwx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_ZlJBOdi2oPZHso9L2_QT3w_mWuZYvlA';
 const CLOUD={sb:null,user:null,msg:'',t:0,busy:false};
 function cloudInit(){try{if(!window.supabase||SUPABASE_URL.indexOf('COLE')===0)return;CLOUD.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  CLOUD.sb.auth.getSession().then(({data})=>cloudUser(data.session));CLOUD.sb.auth.onAuthStateChange((_e,ss)=>cloudUser(ss))}catch(e){CLOUD.msg='ERRO NA NUVEM'}}
