@@ -662,6 +662,23 @@ function updateCut(dt){
  if(t>=4.5&&!c.sc2){c.sc2=1;tone(300,1.1,'sawtooth',.06,-150);noise(1,.1,900)}
  if(c.t>=5.9&&!c.done){c.done=1;P.form=c.m;S.masks[c.m]=true;if(c.cursed)S.curse=true;visT=0;flash=1;shake=.6;sfx.solve();burst(P.x,P.y-12,70,['#fff','#ffd34d','#ff8aff','#6ff5e4'],140,1);parts.push({ring:1,x:P.x,y:P.y-12,l:.4})}
  if(c.t>=6.6){cs=null;P.cd=.2;if(R.onPick)R.onPick();say((c.cursed?'A máscara grudou no seu rosto! Só sai quando o chefe do templo cair.':NAMES[c.m]+' obtida! Troque com 1-4 ou segure SELECT e use as setas.')+(R.pickMsg||''),6)}}
+function startBless(){if(cs||state!=='play')return;cs={kind:'bless',t:0,list:[Math.min(3,Math.max(1,+S.blessZone||1))],idx:-1};P.roll=false;P.shield=false;P.atk=0;P.elec=false}
+function updateBless(dt){const c=cs,T0=.7,D=2.6,n=c.list.length;
+ const i=c.t<T0?-1:Math.min(n,Math.floor((c.t-T0)/D));
+ if(i!==c.idx){c.idx=i;
+  if(i>=0&&i<n){const m=c.list[i];S.bless[m]=true;sfx.item();flash=.8;shake=.4;burst(120,70,50,['#fff','#ffe066'],120,.9);parts.push({ring:1,x:120,y:70,l:.4})}
+  else if(i>=n){S.curse=false;sfx.solve();flash=1;shake=.6;burst(120,70,90,['#fff','#ffe066','#c8fff0'],150,1);parts.push({ring:1,x:120,y:70,l:.4})}}
+ if(i>=0&&i<n){const m=c.list[i];
+  if(m===1)parts.push({x:rnd(0,240),y:rnd(10,150),vx:rnd(110,160),vy:rnd(-12,12),l:.5,c:'#d8ffd0',s:1,gr:0});
+  if(m===2)parts.push({x:rnd(90,150),y:155,vx:rnd(-12,12),vy:rnd(-90,-50),l:.9,c:Math.random()<.5?'#ff9030':'#ffe066',s:2,gr:0});
+  if(m===3)parts.push({x:rnd(0,240),y:0,vx:rnd(-5,5),vy:rnd(70,110),l:1.2,c:'#9ad8ff',s:1,gr:0})}
+ if(c.t>=T0+n*D+2.2){cs=null;P.hp=P.max;P.mp=S.mpMax||100;say(ZN[S.blessZone]+' libertado! A maldição sumiu: troque de máscara à vontade (1-4). O portal brilhante leva de volta à vila.',7)}}
+function drawSwap(){const w=P.swap,t=w.t,y=P.y-P.z,f=w.done?w.to:w.from;shadow(P.x,P.y+1,7);
+ img(SPR[f].down[0],P.x-8,y-21);
+ const up=t<.24?t/.24:1-(t-.24)/.26,hy=y-8-up*7;
+ rect(P.x-8+up*3,hy,3,3,'#ffd0a1');rect(P.x+5-up*3,hy,3,3,'#ffd0a1');
+ if(w.from>0){const k=Math.min(1,t/.5);g.globalAlpha=1-k;img(MASKIC[w.from],P.x-8,y-22-k*18);g.globalAlpha=1}
+ if(w.to>0&&t<.24){const k=t/.24;g.globalAlpha=.3+.7*k;img(MASKIC[w.to],P.x-8,y-22-(1-k)*22);g.globalAlpha=1}}
 function drawCutMask(){const t=cs.t;if(t>=1.2)return;const m=cutMaskPos(),x=Math.round(m.x),y=Math.round(m.y);
  g.globalCompositeOperation='lighter';glow(x,y,22+Math.sin(time*12)*3,'rgba(255,200,255,.4)');g.globalCompositeOperation='source-over';
  img(MASKIC[cs.m],x-8,y-8);
