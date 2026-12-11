@@ -49,4 +49,4 @@ A anon key é pública por design; a segurança vem das políticas RLS acima.
 4. Deploy. O Render define a variável `PORT` sozinho.
 
 ## Controles
-Setas/WASD, J ou Espaço = A, K = B, Enter = Start, Shift = Select, Q/E = trocar máscara, V = visão, M = som. No celular há controles transparentes na tela e suporte a gamepad.
+Setas/WASD, J ou Espaço = A, K = B, Enter = Start, Shift = Select, Q/E = trocar máscara (no menu: trocar aba), B ou Tab = Bestiário (livro), M = Mapa, O = Otamatone (RT no controle), V = visão, N = som. No controle: Y ou L2 = Bestiário. No celular há controles transparentes na tela e suporte a gamepad.
